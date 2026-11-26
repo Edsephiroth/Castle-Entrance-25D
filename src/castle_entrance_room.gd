@@ -188,10 +188,10 @@ func _build_hud() -> void:
 	grid.offset_bottom = -16.0
 	canvas.add_child(grid)
 
-	_add_touch_btn(grid, "SUPER PULO (E)", func() -> void: player.trigger_super_jump())
-	_add_touch_btn(grid, "MORCEGO (B)", func() -> void: player.toggle_bat_form())
-	_add_touch_btn(grid, "ESPADA (J)", func() -> void: player.trigger_attack())
-	_add_touch_btn(grid, "PULO 2x (Esp)", func() -> void: player.trigger_jump())
+	_add_touch_btn(grid, "SUPER PULO", Color(0.12, 0.56, 0.78, 0.84), func() -> void: player.trigger_super_jump())
+	_add_touch_btn(grid, "MORCEGO", Color(0.46, 0.22, 0.72, 0.84), func() -> void: player.toggle_bat_form())
+	_add_touch_btn(grid, "ESPADA", Color(0.74, 0.18, 0.28, 0.86), func() -> void: player.trigger_attack())
+	_add_touch_btn(grid, "PULO (2x)", Color(0.28, 0.36, 0.84, 0.86), func() -> void: player.trigger_jump())
 
 	hud_status = Label.new()
 	hud_status.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
@@ -204,11 +204,12 @@ func _build_hud() -> void:
 	canvas.add_child(hud_status)
 
 
-func _add_touch_btn(parent: Node, label: String, cb: Callable) -> void:
-	var b := Button.new()
-	b.text = label
+func _add_touch_btn(parent: Node, label: String, col: Color, cb: Callable) -> void:
+	var b := TouchActionButton.new()
+	b.label_text = label
+	b.accent_color = col
 	b.custom_minimum_size = Vector2(108, 48)
-	b.pressed.connect(cb)
+	b.activated.connect(cb)
 	parent.add_child(b)
 
 
@@ -312,7 +313,6 @@ func _on_wall_broken(wall_id: String, reveal_kind: String, reward_name: String, 
 	match wall_id:
 		"secret_left_cave":
 			left_alcove_revealed = true
-			player.play_voice("secret")
 			_show_toast("SEGREDO #1: Caverna Secreta à esquerda aberta!", Color(0.4, 1.0, 0.72))
 		"rock_left_face":
 			rock_left_broken = true
@@ -324,10 +324,8 @@ func _on_wall_broken(wall_id: String, reveal_kind: String, reward_name: String, 
 			_show_toast("Face Leste da Rocha quebrada!", Color(0.95, 0.85, 0.45))
 		"right_balcony_wall":
 			collected_items["soul_bat"] = true
-			player.play_voice("secret")
 			_show_toast("RELÍQUIA OCULTA: %s coletada!" % reward_name, Color(1.0, 0.78, 0.35))
 	if reveal_kind == "rock_face" and rock_left_broken and rock_right_broken:
-		player.play_voice("secret")
 		_show_toast("ROCHA CENTRAL ABERTA! Voe pelo túnel em FORMA DE MORCEGO (B)!", Color(0.82, 0.58, 1.0))
 
 
@@ -354,24 +352,20 @@ func _process(delta: float) -> void:
 	if not lower_vault_revealed and rock_left_broken and rock_right_broken:
 		if player.is_bat_form and RECT_ROCK_TUNNEL.has_point(player.ground_pos):
 			lower_vault_revealed = true
-			player.play_voice("secret")
 			_show_toast("SEGREDO DA ROCHA ATIVADO! Portal Inferior Direito destravado!", Color(1.0, 0.88, 0.35))
 
 	# Upper balcony/mezzanine discovery
 	if not upper_mezzanine_visited and (RECT_BALCONY_LEFT.has_point(player.ground_pos) or RECT_BALCONY_RIGHT.has_point(player.ground_pos)) and player.z_height >= 105.0:
 		upper_mezzanine_visited = true
 		collected_items["gravity_boots"] = true
-		player.play_voice("secret")
 		_show_toast("MEZANINO SUPERIOR ALCANÇADO! Relíquia Gravity Boots coletada!", Color(0.45, 0.92, 1.0))
 
 	if left_alcove_revealed and not collected_items.has("heart_vlad") and RECT_LEFT_CAVE.has_point(player.ground_pos):
 		collected_items["heart_vlad"] = true
-		player.play_voice("secret")
 		_show_toast("RELÍQUIA DA CAVERNA: Heart of Vlad coletado!", Color(0.4, 1.0, 0.72))
 
 	if lower_vault_revealed and not collected_items.has("ring_vlad") and RECT_RIGHT_VAULT.has_point(player.ground_pos):
 		collected_items["ring_vlad"] = true
-		player.play_voice("secret")
 		_show_toast("TESOURO DA ROCHA: Ring of Vlad coletado!", Color(1.0, 0.85, 0.35))
 
 	var elev_lvl: int = 1 if player.floor_height >= 80.0 else 0
