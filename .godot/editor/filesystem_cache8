@@ -1,0 +1,9 @@
+ea4bc82a6ad023ab7ee23ee620429895
+::res://::1795706915
+export_presets.cfg::TextFile::-1::1795706915::0::1::::<><>::
+::res://src/::1795706815
+alucard_25d.gd::GDScript::-1::1795706897::0::1::::Alucard25D<>Node2D<>::
+breakable_wall.gd::GDScript::-1::1795705623::0::1::::BreakableWall25D<>Node2D<>::
+castle_entrance_room.gd::GDScript::-1::1795706898::0::1::::CastleEntranceRoom<>Node2D<>::
+main.tscn::PackedScene::-1::1795705659::0::1::::<><>::res://src/castle_entrance_room.gd
+virtual_joystick.gd::GDScript::-1::1795706815::0::1::::VirtualJoystick25D<>Control<>::
